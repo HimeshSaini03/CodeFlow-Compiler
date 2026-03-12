@@ -1,0 +1,5 @@
+function main() {
+    let x: int = 10;
+    let y: int = x + z;
+    return 0;
+}
