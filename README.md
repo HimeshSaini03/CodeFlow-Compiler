@@ -1,8 +1,3 @@
-Here’s a **clean, one-page, top-tier README** — concise, visual, and recruiter-friendly.
-👉 Just copy-paste this into your repo.
-
----
-
 ```markdown
 # ⚡ CodeFlow Compiler
 ### 🧠 Educational Compiler with Visual Execution & Smart Explanations
