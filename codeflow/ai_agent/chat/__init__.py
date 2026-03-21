@@ -1,12 +1,16 @@
 """
 AI Agent Chat Module
-Interactive chat interface for code questions
+Interactive Q&A interface for CodeFlow
 """
 
 from .chat_interface import ChatInterface
 from .intent_classifier import IntentClassifier
+from .response_generator import ResponseGenerator
+from .conversation_manager import ConversationManager
 
 __all__ = [
     'ChatInterface',
-    'IntentClassifier'
+    'IntentClassifier',
+    'ResponseGenerator',
+    'ConversationManager'
 ]

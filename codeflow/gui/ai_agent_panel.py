@@ -1,6 +1,6 @@
 """
 AI Agent Panel for CodeFlow GUI
-Displays visualizations and explanations
+Integrated: Binary, Memory, Trace, Explanations, Chat
 """
 
 import tkinter as tk
@@ -11,10 +11,11 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ai_agent import AIVisualAgent
+from ai_agent.chat.chat_interface import ChatInterface
 
 
 class AIAgentPanel(ttk.Frame):
-    """AI Agent visualization panel"""
+    """AI Agent visualization panel with integrated chat"""
     
     def __init__(self, parent):
         super().__init__(parent)
@@ -27,7 +28,7 @@ class AIAgentPanel(ttk.Frame):
         self._create_ui()
     
     def _create_ui(self):
-        """Create AI Agent UI"""
+        """Create AI Agent UI with tabs"""
         # Header
         header_frame = ttk.Frame(self)
         header_frame.pack(fill=tk.X, padx=10, pady=10)
@@ -46,13 +47,15 @@ class AIAgentPanel(ttk.Frame):
         ttk.Button(
             btn_frame,
             text="🔍 Analyze Code",
-            command=self._analyze_code
+            command=self._analyze_code,
+            width=12
         ).pack(side=tk.LEFT, padx=5)
         
         ttk.Button(
             btn_frame,
             text="🧹 Clear",
-            command=self._clear
+            command=self._clear,
+            width=12
         ).pack(side=tk.LEFT, padx=5)
         
         # Notebook for different visualizations
@@ -127,6 +130,12 @@ class AIAgentPanel(ttk.Frame):
         explain_scroll.pack(side=tk.RIGHT, fill=tk.Y)
         self.notebook.add(self.explain_tab, text="💡 Explanations")
         
+        # Chat Tab (NEW - Integrated)
+        self.chat_tab = ttk.Frame(self.notebook)
+        self.chat_interface = ChatInterface(self.chat_tab)
+        self.chat_interface.pack(fill=tk.BOTH, expand=True)
+        self.notebook.add(self.chat_tab, text="💬 Chat")
+        
         # Status label
         self.status_label = ttk.Label(
             self,
@@ -138,13 +147,13 @@ class AIAgentPanel(ttk.Frame):
     def set_main_window(self, main_window):
         """Set reference to main window"""
         self.main_window = main_window
+        if self.chat_interface:
+            self.chat_interface.set_main_window(main_window)
     
     def _analyze_code(self):
         """Analyze current code with AI Agent"""
         try:
-            # Try to get main window reference
             if self.main_window is None:
-                # Try to find it through parent hierarchy
                 parent = self.master
                 while parent is not None:
                     if hasattr(parent, 'compiler'):
@@ -152,7 +161,6 @@ class AIAgentPanel(ttk.Frame):
                         break
                     parent = parent.master
             
-            # Get compiler and editor from main window
             if self.main_window and hasattr(self.main_window, 'compiler'):
                 compiler = self.main_window.compiler
                 editor = self.main_window.editor
@@ -173,6 +181,10 @@ class AIAgentPanel(ttk.Frame):
                 
                 # Display results
                 self._display_results()
+                
+                # Update chat context
+                if self.chat_interface:
+                    self.chat_interface._get_context()
                 
                 self.status_label.config(text="✅ Analysis complete!")
             else:
@@ -232,3 +244,7 @@ class AIAgentPanel(ttk.Frame):
         self.status_label.config(text="Cleared. Click 'Analyze Code' to generate visualizations")
         self.current_visualizations = None
         self.ai_agent = None
+    
+    def get_ai_agent(self):
+        """Get AI Agent instance"""
+        return self.ai_agent

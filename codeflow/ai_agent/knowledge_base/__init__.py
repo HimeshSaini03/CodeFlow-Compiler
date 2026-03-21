@@ -1,18 +1,22 @@
 """
-Knowledge Base Module
-Expert knowledge for AI Agent
+AI Agent Knowledge Base Module
+Comprehensive CS concepts for educational explanations
 """
 
-from .compiler_knowledge import CompilerKnowledge
-from .dsa_knowledge import DSAKnowledge
-from .memory_knowledge import MemoryKnowledge
-from .binary_knowledge import BinaryKnowledge
-from .language_knowledge import LanguageKnowledge
+from .compiler_concepts import CompilerKnowledge
+from .dsa_concepts import DSAKnowledge
+from .memory_concepts import MemoryKnowledge
+from .binary_concepts import BinaryKnowledge
+from .coa_concepts import COAKnowledge
+from .os_concepts import OSKnowledge
+from .codeflow_project import CodeFlowProjectKnowledge
 
 __all__ = [
     'CompilerKnowledge',
     'DSAKnowledge',
     'MemoryKnowledge',
     'BinaryKnowledge',
-    'LanguageKnowledge'
+    'COAKnowledge',
+    'OSKnowledge',
+    'CodeFlowProjectKnowledge'
 ]

@@ -248,13 +248,27 @@ class MainWindow:
         self.notebook = AnalysisView(right_frame)
         self.notebook.pack(fill=tk.BOTH, expand=True)
         
-        # AI Agent Tab
+        # Add AI Agent Tab
+        from .ai_agent_panel import AIAgentPanel
         self.ai_agent_panel = AIAgentPanel(self.notebook)
-        self.ai_agent_panel.set_main_window(self)
+        self.ai_agent_panel.set_main_window(self)  # Pass reference
         self.notebook.add(self.ai_agent_panel, text="🤖 AI Agent")
+        
+        # Add Animation Tab
+        from .animation_panel import AnimationPanel
+        self.animation_panel = AnimationPanel(self.notebook)
+        self.animation_panel.set_main_window(self)
+        self.notebook.add(self.animation_panel, text="🎬 Animation")
+        
+        # Add Lifecycle Tab
+        from .lifecycle_panel import LifecyclePanel
+        self.lifecycle_panel = LifecyclePanel(self.notebook)
+        self.lifecycle_panel.set_main_window(self)
+        self.notebook.add(self.lifecycle_panel, text="🔄 Lifecycle")
         
         main_paned.add(right_frame, weight=1)
         
+        # Store reference for overlays
         self.home_frame = main_paned
 
                 
@@ -269,12 +283,6 @@ class MainWindow:
         from ai_agent.chat.chat_interface import ChatInterface
         self.chat_interface = ChatInterface(self.ai_agent_panel)
         self.chat_interface.set_main_window(self)
-
-                # Add Lifecycle Tab to notebook
-        from .lifecycle_panel import LifecyclePanel
-        self.lifecycle_panel = LifecyclePanel(self.notebook)
-        self.lifecycle_panel.set_main_window(self)
-        self.notebook.add(self.lifecycle_panel, text="🔄 Lifecycle")
 
     def _create_status_bar(self):
         """Create status bar"""
@@ -441,6 +449,30 @@ class MainWindow:
             pass
         self.root.after(100, self._check_process_queue)
 
+    # def _handle_compilation_result(self, result, run_executable, source):
+    #     """Handle compilation result"""
+    #     if result.success:
+    #         self._update_status("Compilation Successful", "success")
+    #         self.notebook.update_tab("Output", "✅ Compilation Successful")
+    #         self.notebook.update_tab("Tokens", self._format_tokens(result.tokens))
+    #         self.notebook.update_tab("AST", self._format_ast(result.ast))
+    #         self.notebook.update_tab("C Code", result.c_code)
+            
+    #         # Update overlays with new data
+    #         if self.pipeline_overlay and self.pipeline_overlay.winfo_exists():
+    #             self.pipeline_overlay.update_result(result)
+    #         if self.flowchart_overlay and self.flowchart_overlay.winfo_exists():
+    #             self.flowchart_overlay.update_result(result)
+    #         if self.variables_overlay and self.variables_overlay.winfo_exists():
+    #             self.variables_overlay.update_result(result)
+            
+    #         if run_executable:
+    #             self._execute_c_code(result.c_code)
+    #     else:
+    #         self._update_status("Compilation Failed", "error")
+    #         error_msg = "\n".join([str(e) for e in result.errors])
+    #         self.notebook.update_tab("Output", error_msg)
+
     def _handle_compilation_result(self, result, run_executable, source):
         """Handle compilation result"""
         if result.success:
@@ -457,6 +489,10 @@ class MainWindow:
                 self.flowchart_overlay.update_result(result)
             if self.variables_overlay and self.variables_overlay.winfo_exists():
                 self.variables_overlay.update_result(result)
+            
+            # Update Lifecycle panel
+            if hasattr(self, 'lifecycle_panel') and self.lifecycle_panel:
+                self.lifecycle_panel.update_result(result)
             
             if run_executable:
                 self._execute_c_code(result.c_code)
